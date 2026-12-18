@@ -393,11 +393,3 @@ function renderAll() {
 renderAll();
 syncFromSheet();
 applyRolePermissions();
-function renderAll() {
-  renderSummary();
-  renderStockSelect();
-  renderStock();
-  renderSales();
-  renderLogs();
-  renderSessionHeader();
-}
