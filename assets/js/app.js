@@ -38,7 +38,7 @@ function renderSessionHeader() {
     badgeEl.textContent = `${userLabel} · ${roleLabel}`;
     badgeEl.className = activeSession.role === "owner" ? "badge badge-ok" : "badge badge-low";
   }
-
+  }}
   if (logoutBtn && !logoutBtn.dataset.bound) {
     logoutBtn.dataset.bound = "true";
     logoutBtn.addEventListener("click", () => {
