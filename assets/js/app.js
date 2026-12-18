@@ -46,7 +46,6 @@ function renderSessionHeader() {
       window.location.href = "pages/login.html";
     });
   }
-}
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
 const STORAGE_KEY = "dapur_tentrem_v2";
