@@ -20,7 +20,8 @@ function applyRolePermissions() {
     if (backupTab) backupTab.setAttribute("hidden", "true");
     if (labaCard) labaCard.setAttribute("hidden", "true");
   }
-  }
+}
+
 function renderSessionHeader() {
   const badgeEl = document.getElementById("roleBadge");
   const logoutBtn = document.getElementById("logoutBtn");
@@ -32,13 +33,15 @@ function renderSessionHeader() {
     } catch {
       activeSession = null;
     }
+  }
+
   if (badgeEl && activeSession) {
     const roleLabel = activeSession.role === "owner" ? "Pemilik" : "Staf";
     const userLabel = activeSession.username || roleLabel;
     badgeEl.textContent = `${userLabel} · ${roleLabel}`;
     badgeEl.className = activeSession.role === "owner" ? "badge badge-ok" : "badge badge-low";
   }
-  }}
+
   if (logoutBtn && !logoutBtn.dataset.bound) {
     logoutBtn.dataset.bound = "true";
     logoutBtn.addEventListener("click", () => {
@@ -46,6 +49,7 @@ function renderSessionHeader() {
       window.location.href = "pages/login.html";
     });
   }
+}
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
 const STORAGE_KEY = "dapur_tentrem_v2";
