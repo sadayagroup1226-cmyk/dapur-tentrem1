@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbzadGJF4G344xeYjSnfv_5EmT3a8ffn8sA__d_7fhSZRJEQrTXcOXGrOicFUlqB3tr5/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
 const STORAGE_KEY = "dapur_tentrem_v2";
 
 const defaultState = () => ({
