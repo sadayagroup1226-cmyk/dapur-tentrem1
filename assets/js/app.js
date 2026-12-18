@@ -1,3 +1,4 @@
+const API_URL = "https://script.google.com/macros/s/AKfycbzadGJF4G344xeYjSnfv_5EmT3a8ffn8sA__d_7fhSZRJEQrTXcOXGrOicFUlqB3tr5/exec";
 const STORAGE_KEY = "dapur_tentrem_v2";
 
 const defaultState = () => ({
@@ -11,18 +12,18 @@ const loadState = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
+    return { ...defaultState(), ...JSON.parse(raw) };
   } catch {
     return defaultState();
   }
 };
 
-const saveState = (state) => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+const saveState = (s) => localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
 const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 let state = loadState();
+let isSyncing = false;
 
 const toastEl = document.getElementById("toast");
 let toastTimer;
@@ -30,7 +31,43 @@ function showToast(msg) {
   toastEl.textContent = msg;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2400);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
+}
+
+// Sinkronisasi dari Google Sheets
+async function syncFromSheet() {
+  if (!API_URL.startsWith("https://") || isSyncing) return;
+  isSyncing = true;
+  try {
+    const res = await fetch(API_URL, { cache: "no-store" });
+    const json = await res.json();
+    if (json.ok && json.data) {
+      state = { ...defaultState(), ...json.data };
+      saveState(state);
+      renderAll();
+      showToast("Tersinkronisasi dengan Database_Dapur_Tentrem.");
+    }
+  } catch {
+    showToast("Mode offline: memakai data lokal sementara.");
+  } finally {
+    isSyncing = false;
+  }
+}
+
+// Kirim data ke Google Sheets
+async function sendToSheet(payload) {
+  if (!API_URL.startsWith("https://")) return true;
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    return Boolean(json.ok);
+  } catch {
+    showToast("Gagal mengirim ke Sheets — data tetap tersimpan lokal.");
+    return false;
+  }
 }
 
 // Tabs
@@ -167,7 +204,7 @@ function renderLogs() {
 window.deleteSale = (idx) => {
   const sale = state.sales[idx];
   if (!sale) return;
-  if (!confirm(`Hapus penjualan ${sale.name} (${sale.qty} pouch) dan kembalikan stok?`)) return;
+  if (!confirm(`Hapus penjualan ${sale.name} (${sale.qty} pouch) dari tampilan lokal? (Untuk hapus permanen di cloud, hapus barisnya di tab Penjualan Sheets)`)) return;
 
   if (state.stock[sale.name]) {
     state.stock[sale.name].qty += sale.qty;
@@ -177,14 +214,15 @@ window.deleteSale = (idx) => {
   state.sales.splice(idx, 1);
   saveState(state);
   renderAll();
-  showToast("Penjualan dihapus & stok dikembalikan.");
+  showToast("Baris dihapus dari tampilan lokal.");
 };
 
-document.getElementById("repackingForm").addEventListener("submit", (e) => {
+document.getElementById("repackingForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = document.getElementById("snackName").value.trim();
   const cost = Number(batchCostEl.value);
   const qty = Number(batchQtyEl.value);
+  const date = todayStr();
   if (!name || qty <= 0) return;
 
   const current = state.stock[name] || { qty: 0, hppPerUnit: 0 };
@@ -192,20 +230,23 @@ document.getElementById("repackingForm").addEventListener("submit", (e) => {
   const weightedHpp = Math.round((current.qty * current.hppPerUnit + cost) / totalQty);
 
   state.stock[name] = { qty: totalQty, hppPerUnit: weightedHpp };
-  state.batches.push({ name, cost, qty, date: todayStr() });
+  state.batches.push({ name, cost, qty, date });
   saveState(state);
+  renderAll();
   e.target.reset();
   updatePreviewHpp();
-  renderAll();
-  showToast(`Batch ${name} tersimpan.`);
+
+  const ok = await sendToSheet({ action: "addBatch", name, cost, qty, date });
+  showToast(ok ? `Batch ${name} tersimpan ke Sheets.` : `Batch ${name} tersimpan lokal.`);
 });
 
-document.getElementById("saleForm").addEventListener("submit", (e) => {
+document.getElementById("saleForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = document.getElementById("saleSnack").value;
   const qty = Number(document.getElementById("saleQty").value);
   const price = Number(document.getElementById("salePrice").value);
   const method = document.getElementById("saleMethod").value;
+  const date = todayStr();
   const item = state.stock[name];
 
   if (!item || qty <= 0 || qty > item.qty) {
@@ -213,32 +254,31 @@ document.getElementById("saleForm").addEventListener("submit", (e) => {
     return;
   }
 
+  const hppPerUnit = item.hppPerUnit;
   item.qty -= qty;
-  state.sales.push({
-    name,
-    qty,
-    price,
-    method,
-    hppPerUnit: item.hppPerUnit,
-    date: todayStr()
-  });
+  state.sales.push({ name, qty, price, method, hppPerUnit, date });
   saveState(state);
-  e.target.reset();
   renderAll();
-  showToast(`Penjualan ${name} tercatat.`);
+  e.target.reset();
+
+  const ok = await sendToSheet({ action: "addSale", name, qty, price, method, hppPerUnit, date });
+  showToast(ok ? `Penjualan ${name} tersimpan ke Sheets.` : `Penjualan ${name} tersimpan lokal.`);
 });
 
-document.getElementById("opexForm").addEventListener("submit", (e) => {
+document.getElementById("opexForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const note = document.getElementById("opexNote").value.trim();
   const cost = Number(document.getElementById("opexCost").value);
   const date = document.getElementById("opexDate").value || todayStr();
+
   state.opex.push({ note, cost, date });
   saveState(state);
+  renderAll();
   e.target.reset();
   document.getElementById("opexDate").value = todayStr();
-  renderAll();
-  showToast("Biaya operasional tersimpan.");
+
+  const ok = await sendToSheet({ action: "addOpex", note, cost, date });
+  showToast(ok ? "Biaya operasional tersimpan ke Sheets." : "Biaya operasional tersimpan lokal.");
 });
 
 // Ekspor & Backup
@@ -283,11 +323,12 @@ document.getElementById("importJson").addEventListener("change", async (e) => {
 });
 
 document.getElementById("resetData").addEventListener("click", () => {
-  if (!confirm("Hapus seluruh stok, penjualan, batch, dan operasional di browser ini?")) return;
+  if (!confirm("Hapus cache data lokal di browser ini? Data di Google Sheets tetap aman.")) return;
   state = defaultState();
   saveState(state);
   renderAll();
-  showToast("Semua data telah direset.");
+  showToast("Cache lokal dibersihkan. Memuat ulang dari Sheets...");
+  syncFromSheet();
 });
 
 function renderAll() {
@@ -299,3 +340,4 @@ function renderAll() {
 }
 
 renderAll();
+syncFromSheet();
