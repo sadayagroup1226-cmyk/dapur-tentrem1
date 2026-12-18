@@ -1,3 +1,27 @@
+const session = (() => {
+  try { return JSON.parse(localStorage.getItem("dapur_tentrem_session_v1") || "null"); }
+  catch { return null; }
+})();
+
+if (!session || !session.token) {
+  window.location.href = "pages/login.html";
+}
+
+function applyRolePermissions() {
+  const isOwner = session?.role === "owner";
+  if (!isOwner) {
+    const repackingForm = document.getElementById("repackingForm");
+    const opexForm = document.getElementById("opexForm");
+    const backupTab = document.querySelector('[data-tab="backup"]');
+    const labaCard = document.getElementById("laba")?.closest(".card");
+
+    if (repackingForm) repackingForm.closest(".panel")?.setAttribute("hidden", "true");
+    if (opexForm) opexForm.closest(".panel")?.setAttribute("hidden", "true");
+    if (backupTab) backupTab.setAttribute("hidden", "true");
+    if (labaCard) labaCard.setAttribute("hidden", "true");
+  }
+}
+
 const API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
 const STORAGE_KEY = "dapur_tentrem_v2";
 
@@ -60,7 +84,7 @@ async function sendToSheet(payload) {
   try {
     const res = await fetch(API_URL, {
       method: "POST",
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ ...payload, token: session?.token || "" })
     });
     const json = await res.json();
     return Boolean(json.ok);
@@ -341,3 +365,4 @@ function renderAll() {
 
 renderAll();
 syncFromSheet();
+applyRolePermissions();
