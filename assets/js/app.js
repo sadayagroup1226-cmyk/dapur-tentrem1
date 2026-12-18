@@ -20,6 +20,26 @@ function applyRolePermissions() {
     if (backupTab) backupTab.setAttribute("hidden", "true");
     if (labaCard) labaCard.setAttribute("hidden", "true");
   }
+  function renderSessionHeader() {
+  const badgeEl = document.getElementById("roleBadge");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  if (badgeEl && session) {
+    const roleLabel = session.role === "owner" ? "Pemilik" : "Staf";
+    const userLabel = session.username || roleLabel;
+    badgeEl.textContent = `${userLabel} · ${roleLabel}`;
+    badgeEl.className = session.role === "owner" ? "badge badge-ok" : "badge badge-low";
+  }
+
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "true";
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("dapur_tentrem_session_v1");
+      window.location.href = "pages/login.html";
+    });
+  }
+}
+
 }
 
 const API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
@@ -366,3 +386,11 @@ function renderAll() {
 renderAll();
 syncFromSheet();
 applyRolePermissions();
+function renderAll() {
+  renderSummary();
+  renderStockSelect();
+  renderStock();
+  renderSales();
+  renderLogs();
+  renderSessionHeader();
+}
