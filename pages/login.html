@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Dapur Tentrem</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <main class="container" style="max-width: 420px; margin-top: 56px;">
+    <section class="panel">
+      <h1>Dapur Tentrem</h1>
+      <p class="subtitle">Masuk sesuai peran (Pemilik / Staf)</p>
+
+      <form id="loginForm">
+        <label>Username
+          <input type="text" id="username" placeholder="pemilik atau staf" required autocomplete="username" />
+        </label>
+        <label>PIN
+          <input type="password" id="pin" placeholder="contoh: 1234" required autocomplete="current-password" />
+        </label>
+        <button type="submit" style="width: 100%;">Masuk</button>
+      </form>
+      <p id="loginMsg" class="hint" style="margin-top: 12px;"></p>
+    </section>
+  </main>
+
+  <script src="../assets/js/auth.js"></script>
+</body>
+</html>
