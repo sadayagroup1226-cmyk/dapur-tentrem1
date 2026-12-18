@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dapur Tentrem - Pencatatan Awal</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Dapur Tentrem</h1>
+    <p class="subtitle">Pencatatan batch repacking (total HPP) &amp; penjualan harian</p>
+
+    <section class="summary">
+      <div class="card"><span>Omzet</span><strong id="omzet">Rp 0</strong></div>
+      <div class="card"><span>Total HPP</span><strong id="hppTotal">Rp 0</strong></div>
+      <div class="card"><span>Laba Bersih</span><strong id="laba">Rp 0</strong></div>
+    </section>
+
+    <section class="grid">
+      <form id="repackingForm" class="panel">
+        <h2>1. Catat Batch Repacking</h2>
+        <label>Nama Snack
+          <input type="text" id="snackName" placeholder="Contoh: Makaroni Pedas" required />
+        </label>
+        <label>Total Biaya Bal + Kemasan (Rp)
+          <input type="number" id="batchCost" min="0" required />
+        </label>
+        <label>Jumlah Pouch Dihasilkan
+          <input type="number" id="batchQty" min="1" required />
+        </label>
+        <button type="submit">Simpan Batch &amp; Tambah Stok</button>
+      </form>
+
+      <form id="saleForm" class="panel">
+        <h2>2. Catat Penjualan</h2>
+        <label>Pilih Snack
+          <select id="saleSnack" required></select>
+        </label>
+        <label>Jumlah Terjual (Pouch)
+          <input type="number" id="saleQty" min="1" required />
+        </label>
+        <label>Harga Jual per Pouch (Rp)
+          <input type="number" id="salePrice" min="0" required />
+        </label>
+        <button type="submit">Simpan Penjualan</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Stok &amp; HPP Rata-Rata</h2>
+      <table>
+        <thead>
+          <tr><th>Snack</th><th>Stok (Pouch)</th><th>HPP / Pouch</th></tr>
+        </thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
