@@ -254,10 +254,12 @@ function renderLogs() {
     : `<tr><td colspan="4">Belum ada catatan batch atau operasional.</td></tr>`;
 }
 
-window.deleteSale = (idx) => {
+window.deleteSale = async (idx) => {
   const sale = state.sales[idx];
   if (!sale) return;
-  if (!confirm(`Hapus penjualan ${sale.name} (${sale.qty} pouch) dari tampilan lokal? (Untuk hapus permanen di cloud, hapus barisnya di tab Penjualan Sheets)`)) return;
+  if (!confirm(`Hapus penjualan ${sale.name} (${sale.qty} pouch) dan kembalikan stok ke Sheets?`)) return;
+
+  const previousState = JSON.parse(JSON.stringify(state));
 
   if (state.stock[sale.name]) {
     state.stock[sale.name].qty += sale.qty;
@@ -267,8 +269,28 @@ window.deleteSale = (idx) => {
   state.sales.splice(idx, 1);
   saveState(state);
   renderAll();
-  showToast("Baris dihapus dari tampilan lokal.");
+
+  const ok = await sendToSheet({
+    action: "deleteSale",
+    date: sale.date,
+    name: sale.name,
+    qty: sale.qty,
+    price: sale.price,
+    method: sale.method || "Tunai",
+    hppPerUnit: sale.hppPerUnit
+  });
+
+  if (ok) {
+    showToast("Penjualan dihapus & stok dikembalikan di Sheets.");
+    await syncFromSheet();
+  } else {
+    state = previousState;
+    saveState(state);
+    renderAll();
+    showToast("Gagal menghapus di Sheets (khusus Pemilik) — data dikembalikan.");
+  }
 };
+
 
 document.getElementById("repackingForm").addEventListener("submit", async (e) => {
   e.preventDefault();
