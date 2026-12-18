@@ -3,58 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dapur Tentrem - Pencatatan Awal</title>
+  <title>Dapur Tentrem — Keuangan &amp; Repacking</title>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Dapur Tentrem</h1>
+        <p class="subtitle">Batch repacking (total HPP), stok pouch, &amp; kas harian</p>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="main" type="button">Input &amp; Stok</button>
+        <button class="tab" data-tab="history" type="button">Riwayat</button>
+        <button class="tab" data-tab="backup" type="button">Backup &amp; CSV</button>
+      </nav>
+    </div>
+  </header>
+
   <main class="container">
-    <h1>Dapur Tentrem</h1>
-    <p class="subtitle">Pencatatan batch repacking (total HPP) &amp; penjualan harian</p>
-
     <section class="summary">
-      <div class="card"><span>Omzet</span><strong id="omzet">Rp 0</strong></div>
-      <div class="card"><span>Total HPP</span><strong id="hppTotal">Rp 0</strong></div>
-      <div class="card"><span>Laba Bersih</span><strong id="laba">Rp 0</strong></div>
+      <div class="card accent-green">
+        <span>Omzet</span>
+        <strong id="omzet">Rp 0</strong>
+        <small id="txCount">0 transaksi</small>
+      </div>
+      <div class="card accent-amber">
+        <span>Total HPP</span>
+        <strong id="hppTotal">Rp 0</strong>
+        <small id="opexTotal">Opex: Rp 0</small>
+      </div>
+      <div class="card accent-blue">
+        <span>Laba Bersih</span>
+        <strong id="laba">Rp 0</strong>
+        <small id="marginPct">Margin: 0%</small>
+      </div>
     </section>
 
-    <section class="grid">
-      <form id="repackingForm" class="panel">
-        <h2>1. Catat Batch Repacking</h2>
-        <label>Nama Snack
-          <input type="text" id="snackName" placeholder="Contoh: Makaroni Pedas" required />
-        </label>
-        <label>Total Biaya Bal + Kemasan (Rp)
-          <input type="number" id="batchCost" min="0" required />
-        </label>
-        <label>Jumlah Pouch Dihasilkan
-          <input type="number" id="batchQty" min="1" required />
-        </label>
-        <button type="submit">Simpan Batch &amp; Tambah Stok</button>
-      </form>
+    <div id="toast" class="toast" hidden></div>
 
-      <form id="saleForm" class="panel">
-        <h2>2. Catat Penjualan</h2>
-        <label>Pilih Snack
-          <select id="saleSnack" required></select>
-        </label>
-        <label>Jumlah Terjual (Pouch)
-          <input type="number" id="saleQty" min="1" required />
-        </label>
-        <label>Harga Jual per Pouch (Rp)
-          <input type="number" id="salePrice" min="0" required />
-        </label>
-        <button type="submit">Simpan Penjualan</button>
-      </form>
+    <!-- TAB 1: INPUT & STOK -->
+    <section id="tab-main" class="tab-panel active">
+      <div class="grid-3">
+        <form id="repackingForm" class="panel">
+          <h2>1. Batch Repacking</h2>
+          <label>Nama Snack
+            <input type="text" id="snackName" placeholder="Contoh: Makaroni Pedas" required />
+          </label>
+          <label>Total Biaya Bal + Kemasan (Rp)
+            <input type="number" id="batchCost" min="0" required />
+          </label>
+          <label>Jumlah Pouch Dihasilkan
+            <input type="number" id="batchQty" min="1" required />
+          </label>
+          <p class="hint">Estimasi HPP/pouch: <strong id="previewHpp">Rp 0</strong></p>
+          <button type="submit">Simpan Batch &amp; Tambah Stok</button>
+        </form>
+
+        <form id="saleForm" class="panel">
+          <h2>2. Catat Penjualan</h2>
+          <label>Pilih Snack
+            <select id="saleSnack" required></select>
+          </label>
+          <div class="row-2">
+            <label>Qty (Pouch)
+              <input type="number" id="saleQty" min="1" required />
+            </label>
+            <label>Harga / Pouch (Rp)
+              <input type="number" id="salePrice" min="0" required />
+            </label>
+          </div>
+          <label>Metode Bayar
+            <select id="saleMethod">
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+          </label>
+          <button type="submit">Simpan Penjualan</button>
+        </form>
+
+        <form id="opexForm" class="panel">
+          <h2>3. Biaya Operasional</h2>
+          <label>Keterangan
+            <input type="text" id="opexNote" placeholder="Contoh: Ongkir / Lakban" required />
+          </label>
+          <label>Nominal (Rp)
+            <input type="number" id="opexCost" min="0" required />
+          </label>
+          <label>Tanggal
+            <input type="date" id="opexDate" required />
+          </label>
+          <button type="submit" class="btn-secondary">Catat Pengeluaran</button>
+        </form>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Stok &amp; HPP Rata-Rata</h2>
+          <label class="inline-check">
+            <input type="checkbox" id="lowStockOnly" /> Stok &le; 5 saja
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Snack</th>
+                <th>Stok</th>
+                <th>HPP / Pouch</th>
+                <th>Nilai Stok</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
-    <section class="panel">
-      <h2>Stok &amp; HPP Rata-Rata</h2>
-      <table>
-        <thead>
-          <tr><th>Snack</th><th>Stok (Pouch)</th><th>HPP / Pouch</th></tr>
-        </thead>
-        <tbody id="stockBody"></tbody>
-      </table>
+    <!-- TAB 2: RIWAYAT -->
+    <section id="tab-history" class="tab-panel">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Riwayat Penjualan</h2>
+          <input type="search" id="searchSale" placeholder="Cari nama snack atau metode..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Snack</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Metode</th>
+                <th>Laba</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="salesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Riwayat Batch Repacking &amp; Operasional</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Tipe</th>
+                <th>Keterangan</th>
+                <th>Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 3: BACKUP & CSV -->
+    <section id="tab-backup" class="tab-panel">
+      <section class="panel">
+        <h2>Ekspor &amp; Cadangan Data</h2>
+        <p class="subtitle">Data saat ini tersimpan di browser perangkat ini. Lakukan ekspor berkala sebelum pindah perangkat.</p>
+        <div class="actions">
+          <button type="button" id="exportSalesCsv">Unduh CSV Penjualan</button>
+          <button type="button" id="exportJson" class="btn-secondary">Unduh Backup JSON</button>
+          <label class="btn-outline">
+            Impor JSON
+            <input type="file" id="importJson" accept="application/json" hidden />
+          </label>
+          <button type="button" id="resetData" class="btn-danger">Reset Semua Data</button>
+        </div>
+      </section>
     </section>
   </main>
 
