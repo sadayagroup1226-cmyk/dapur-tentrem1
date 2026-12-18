@@ -20,8 +20,8 @@ function applyRolePermissions() {
     if (backupTab) backupTab.setAttribute("hidden", "true");
     if (labaCard) labaCard.setAttribute("hidden", "true");
   }
-  
- function renderSessionHeader() {
+  }
+function renderSessionHeader() {
   const badgeEl = document.getElementById("roleBadge");
   const logoutBtn = document.getElementById("logoutBtn");
   let activeSession = typeof session !== "undefined" ? session : null;
@@ -32,8 +32,6 @@ function applyRolePermissions() {
     } catch {
       activeSession = null;
     }
-  }
-
   if (badgeEl && activeSession) {
     const roleLabel = activeSession.role === "owner" ? "Pemilik" : "Staf";
     const userLabel = activeSession.username || roleLabel;
