@@ -388,6 +388,7 @@ function renderAll() {
   renderStock();
   renderSales();
   renderLogs();
+  renderSessionHeader();
 }
 
 renderAll();
