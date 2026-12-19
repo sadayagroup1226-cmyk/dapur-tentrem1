@@ -1,4 +1,4 @@
-const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
+const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbxHDx_E9JRYgOSnw2Y2yo9df5r7XQO3YAN7RJcLsIW9l7NhBuaA-mmYGtTFGejnv0SA/exec";
 const SESSION_KEY = "dapur_tentrem_session_v1";
 
 async function sha256Hex(text) {
