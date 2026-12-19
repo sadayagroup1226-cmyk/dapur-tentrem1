@@ -51,7 +51,7 @@ function renderSessionHeader() {
   }
 }
 
-const API_URL = "https://script.google.com/macros/s/AKfycbwHu3hqgCFGhvoPF5-q17uvLDDZ6dXj-7MoE8C5ze3QwtnD-Xabpffez4S_u1E5ivR-/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxHDx_E9JRYgOSnw2Y2yo9df5r7XQO3YAN7RJcLsIW9l7NhBuaA-mmYGtTFGejnv0SA/exec";
 const STORAGE_KEY = "dapur_tentrem_v2";
 
 const defaultState = () => ({
